@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Training artifacts / large outputs (17GB): checkpoints, encoded video/planes, logs.
+# Keep only the result summaries.
+impl/out/*
+!impl/out/RESULTS.md
+!impl/out/n3dv_table.json
+
+# Logs / temp
+*.log
+.DS_Store
