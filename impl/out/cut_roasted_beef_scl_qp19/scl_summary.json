@@ -1,0 +1,28 @@
+{
+  "args": {
+    "scene": "cut_roasted_beef",
+    "gop_dir": "out/cut_roasted_beef_gop60",
+    "frames": 30,
+    "qp": 19,
+    "sh_trunc": 1,
+    "steps": 2000,
+    "refresh_k": 25,
+    "lr_scale": 0.2,
+    "lambda_ssim": 0.2,
+    "anchor": 0.0,
+    "train_means": false,
+    "radius_mult": 4.0,
+    "M": 1024,
+    "N": 1024,
+    "codec": "libx265",
+    "test_name": "cam00.png",
+    "eval_every": 500,
+    "out_dir": "out/cut_roasted_beef_scl_qp19",
+    "seed": 42
+  },
+  "n_kept": 191724,
+  "in_loop_cam00_base": 28.547260479759604,
+  "in_loop_cam00_final": 30.433073967849552,
+  "in_loop_MB_per_frame": 0.27140933333333334,
+  "wallclock_s": 1584.5206632614136
+}

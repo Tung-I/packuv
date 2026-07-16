@@ -1,0 +1,28 @@
+{
+  "args": {
+    "scene": "cook_spinach",
+    "gop_dir": "out/cook_spinach_gop30",
+    "frames": 30,
+    "qp": 25,
+    "sh_trunc": 1,
+    "steps": 2000,
+    "refresh_k": 25,
+    "lr_scale": 0.2,
+    "lambda_ssim": 0.2,
+    "anchor": 0.0,
+    "train_means": false,
+    "radius_mult": 4.0,
+    "M": 1024,
+    "N": 1024,
+    "codec": "libx265",
+    "test_name": "cam00.png",
+    "eval_every": 1000,
+    "out_dir": "out/cook_spinach_scl_qp25",
+    "seed": 42
+  },
+  "n_kept": 192554,
+  "in_loop_cam00_base": 23.05821685909923,
+  "in_loop_cam00_final": 24.8361573005668,
+  "in_loop_MB_per_frame": 0.18945633333333334,
+  "wallclock_s": 1632.8031523227692
+}

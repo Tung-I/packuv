@@ -99,7 +99,8 @@ def train_gop(base, frames, out_dir, sh_degree=3, key_iters=12000,
 @torch.no_grad()
 def rd_eval_gop(base, frames, ckpts, work_dir, M=1024, N=1024, radius_mult=4.0,
                 sh_trunc=None, codec="libx264", test_name="cam00.png", device="cuda",
-                compute_lpips=True):
+                compute_lpips=True, lossy_qp=None,
+                lossless_blocks=("pos_hi", "pos_lo", "op")):
     os.makedirs(work_dir, exist_ok=True)
     # load per-frame attrs (index-aligned across the GoP)
     attrs_list, sh_degree = [], None
@@ -139,13 +140,24 @@ def rd_eval_gop(base, frames, ckpts, work_dir, M=1024, N=1024, radius_mult=4.0,
     seq = np.stack(seq, 0)                                           # (T,H,W,C)
     meta["sh_degree"] = sh_degree
 
-    img_bytes = encode_video(seq, os.path.join(work_dir, "video"), codec=codec)
+    qp_per_channel = None
+    if lossy_qp is not None:
+        qp_per_channel = []
+        for name, w in meta["layout_channels"]:
+            qp_per_channel += [None if name in lossless_blocks
+                               else int(lossy_qp)] * w
+        print(f"  lossy_qp={lossy_qp} on "
+              f"{sum(q is not None for q in qp_per_channel)}/"
+              f"{len(qp_per_channel)} channels", flush=True)
+    img_bytes = encode_video(seq, os.path.join(work_dir, "video"), codec=codec,
+                             qp_per_channel=qp_per_channel)
     side_bytes = write_sidecar(meta, os.path.join(work_dir, "sidecar.json.gz"))
     total_bytes = img_bytes + side_bytes
 
     meta2 = read_sidecar(os.path.join(work_dir, "sidecar.json.gz"))
     seq2 = decode_video(os.path.join(work_dir, "video"), meta2, len(frames))
-    assert np.array_equal(seq, seq2), "inter-frame codec not lossless!"
+    if lossy_qp is None:
+        assert np.array_equal(seq, seq2), "inter-frame codec not lossless!"
 
     psnr_m = PeakSignalNoiseRatio(data_range=1.0).to(device)
     ssim_m = StructuralSimilarityIndexMeasure(data_range=1.0).to(device)

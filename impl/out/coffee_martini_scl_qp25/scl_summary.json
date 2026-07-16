@@ -1,0 +1,28 @@
+{
+  "args": {
+    "scene": "coffee_martini",
+    "gop_dir": "out/coffee_martini_gop60",
+    "frames": 30,
+    "qp": 25,
+    "sh_trunc": 1,
+    "steps": 2000,
+    "refresh_k": 25,
+    "lr_scale": 0.2,
+    "lambda_ssim": 0.2,
+    "anchor": 0.0,
+    "train_means": false,
+    "radius_mult": 4.0,
+    "M": 1024,
+    "N": 1024,
+    "codec": "libx265",
+    "test_name": "cam00.png",
+    "eval_every": 1000,
+    "out_dir": "out/coffee_martini_scl_qp25",
+    "seed": 42
+  },
+  "n_kept": 192373,
+  "in_loop_cam00_base": 23.267625070459115,
+  "in_loop_cam00_final": 24.961854812595814,
+  "in_loop_MB_per_frame": 0.2841651333333333,
+  "wallclock_s": 3238.5881922245026
+}

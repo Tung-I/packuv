@@ -86,10 +86,14 @@ def decode_ffv1(out_dir, meta, T):
 
 
 # ---- inter-frame lossless video codec (exploits temporal coherence) ----
-def _video_encode(frames, path, codec="libx265"):
-    """frames (T,H,W) uint8 -> lossless inter-frame video (x265/x264 qp0)."""
+def _video_encode(frames, path, codec="libx265", qp=None):
+    """frames (T,H,W) uint8 -> inter-frame video. qp=None -> lossless
+    (x265 lossless=1 / x264 qp0); qp=int -> lossy x265 at that QP."""
     T, H, W = frames.shape
-    if codec == "libx265":
+    if qp is not None:
+        cargs = ["-c:v", "libx265", "-x265-params",
+                 f"qp={int(qp)}:log-level=none", "-preset", "medium"]
+    elif codec == "libx265":
         cargs = ["-c:v", "libx265", "-x265-params", "lossless=1:log-level=none", "-preset", "medium"]
     else:
         cargs = ["-c:v", "libx264", "-qp", "0", "-preset", "medium"]
@@ -110,14 +114,17 @@ def _video_decode(path, T, H, W):
     return np.frombuffer(p.stdout, np.uint8).reshape(T, H, W)
 
 
-def encode_video(seq, out_dir, codec="libx265"):
-    """seq (T,H,W,C) uint8 -> per-channel inter-frame lossless video. Returns bytes."""
+def encode_video(seq, out_dir, codec="libx265", qp_per_channel=None):
+    """seq (T,H,W,C) uint8 -> per-channel inter-frame video. Returns bytes.
+    qp_per_channel: optional list of per-channel QPs (None entry = lossless)."""
     os.makedirs(out_dir, exist_ok=True)
     T, H, W, C = seq.shape
     total = 0
     for c in range(C):
+        qp = qp_per_channel[c] if qp_per_channel is not None else None
         total += _video_encode(np.ascontiguousarray(seq[:, :, :, c]),
-                               os.path.join(out_dir, f"c{c:03d}.mkv"), codec)
+                               os.path.join(out_dir, f"c{c:03d}.mkv"), codec,
+                               qp=qp)
     return total
 
 
